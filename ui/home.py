@@ -3,7 +3,7 @@ from .common import STRETCH, get_lib, goto, badge
 
 
 def render():
-    st.markdown('<div class="pp-hero"><div class="pp-kicker">Physics from video</div><h1>From Pixels to Principles</h1>'
+    st.markdown('<div class="pp-hero"><div class="pp-kicker">Motion science · symbolic discovery</div><h1>From Pixels to Principles</h1>'
                 '<p>Learning interpretable physical laws from video: computer vision → motion extraction → '
                 'symbolic equation discovery → held-out validation.</p></div>', unsafe_allow_html=True)
     lib = get_lib(); exps = lib.list_experiments()
@@ -13,27 +13,41 @@ def render():
     c[2].metric("User videos / data", sum(e.get("source") != "synthetic" for e in exps))
     c[3].metric("Saved discovery runs", len(lib.list_runs()))
 
-    st.markdown("### Scientific objective")
-    st.write("Instead of choosing a known equation and fitting its constants, the system searches a space of "
-             "mathematical expressions for relationships that describe the tracked motion, then checks them on "
-             "**whole experiments it never saw**. The current focus is projectile and free-fall motion, where "
-             "the discovered vertical law can be compared with constant-acceleration kinematics and the "
-             "horizontal law with uniform motion.")
-    st.markdown("### Workflow")
+    st.markdown(
+        '<div class="pp-section-kicker">The scientific question</div>'
+        '<div class="pp-section-title">Can motion reveal its own equations?</div>'
+        '<p class="pp-section-copy">Rather than choosing a known equation and fitting its constants, the system '
+        'searches for mathematical expressions that describe tracked motion, then tests them on <b>whole '
+        'experiments it has never seen</b>. Explore projectile and free-fall motion, with transparent '
+        'held-out validation.</p>',
+        unsafe_allow_html=True,
+    )
+    st.markdown("### From video to insight")
     steps = [("1 · Experiment Lab", "Upload a video, choose the tracked colour / ROI, calibrate pixels → metres, track."),
              ("2 · Motion Analysis", "Inspect trajectory, position / velocity / acceleration; export CSV."),
              ("3 · Equation Discovery", "Genetic-programming symbolic regression across experiments; ranked candidates."),
              ("4 · Scientific Validation", "Observed vs predicted on held-out experiments; errors, noise sensitivity, limits."),
              ("5 · Experiment Library", "Compare trajectories, revisit runs, export everything.")]
-    for t, d in steps:
-        st.markdown(f'<div class="pp-step"><b>{t}</b> — {d}</div>', unsafe_allow_html=True)
+    for start in range(0, len(steps), 3):
+        cols = st.columns(3)
+        for col, (title, description) in zip(cols, steps[start:start + 3]):
+            number, name = title.split(" · ", 1)
+            col.markdown(
+                f'<div class="pp-step-card"><div class="pp-step-top"><span class="pp-step-index">'
+                f'{int(number):02d}</span><span class="pp-step-rule"></span></div>'
+                f'<h4>{name}</h4><p>{description}</p></div>',
+                unsafe_allow_html=True,
+            )
 
-    st.markdown("### Two modelling modes (always labelled)")
+    st.markdown("### Two modelling modes")
+    st.caption("Both approaches stay clearly labelled so discovery and imposed structure are never confused.")
     a, b = st.columns(2)
-    a.markdown(f'<div class="pp-card">{badge("unconstrained")}<br><br>Plain symbolic regression over '
+    a.markdown(f'<div class="pp-card">{badge("unconstrained")}<br><br><b>Genuine discovery</b><br>'
+               'Plain symbolic regression over '
                'the variables (t, x₀, y₀, vx, vy). No physics is imposed. This is the genuine discovery method.</div>',
                unsafe_allow_html=True)
-    b.markdown(f'<div class="pp-card">{badge("anchored")}<br><br><b>Optional.</b> Fixes two <i>definitional</i> terms '
+    b.markdown(f'<div class="pp-card">{badge("anchored")}<br><br><b>Optional refinement</b><br>'
+               'Fixes two <i>definitional</i> terms '
                '(initial position + initial velocity·t) and evolves the rest. Often more accurate, but part of the '
                'structure is imposed, so it must not be reported as independent discovery.</div>', unsafe_allow_html=True)
 
